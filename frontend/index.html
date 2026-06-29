@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium Full-Stack Social Media Web Application with Django REST backend and Vanilla JS SPA frontend.">
+    <title>VibeNet | Connect and Share</title>
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="light-mode">
+
+    <!-- App Container -->
+    <div id="app-container" class="app-layout hidden">
+        
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="sidebar-nav">
+            <div class="nav-logo">
+                <a href="#/" class="logo-text">VibeNet</a>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#/" class="nav-item active" id="nav-feed">
+                    <i class="fa-solid fa-house"></i> <span>Home</span>
+                </a>
+                <a href="#/search" class="nav-item" id="nav-search">
+                    <i class="fa-solid fa-magnifying-glass"></i> <span>Search</span>
+                </a>
+                <a href="#/notifications" class="nav-item" id="nav-notifications">
+                    <i class="fa-solid fa-bell"></i> <span>Notifications</span>
+                    <span class="badge hidden" id="notif-badge">0</span>
+                </a>
+                <a href="#/dashboard" class="nav-item" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> <span>Dashboard</span>
+                </a>
+                <a href="javascript:void(0)" class="nav-item" id="nav-create-post-btn">
+                    <i class="fa-solid fa-square-plus"></i> <span>Create</span>
+                </a>
+                <a href="#/profile" class="nav-item" id="nav-profile">
+                    <img src="assets/default-avatar.png" alt="Profile" class="nav-avatar" id="nav-profile-pic">
+                    <span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Top Navigation Bar (Mobile only) -->
+        <header class="mobile-header">
+            <a href="#/" class="logo-text">VibeNet</a>
+            <div class="mobile-header-actions">
+                <button id="theme-toggle-mobile" class="mobile-icon-btn"><i class="fa-solid fa-moon"></i></button>
+                <a href="#/notifications" class="mobile-icon-btn relative">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge hidden" id="notif-badge-mobile">0</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div id="app" class="view-container">
+                <!-- Views will be dynamically loaded here -->
+            </div>
+        </main>
+
+        <!-- Bottom Navigation Bar (Mobile only) -->
+        <nav class="mobile-bottom-nav">
+            <a href="#/" class="mobile-nav-item active" id="mobile-nav-feed">
+                <i class="fa-solid fa-house"></i>
+            </a>
+            <a href="#/search" class="mobile-nav-item" id="mobile-nav-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </a>
+            <a href="javascript:void(0)" class="mobile-nav-item" id="mobile-nav-create">
+                <i class="fa-solid fa-square-plus"></i>
+            </a>
+            <a href="#/dashboard" class="mobile-nav-item" id="mobile-nav-dashboard">
+                <i class="fa-solid fa-chart-line"></i>
+            </a>
+            <a href="#/profile" class="mobile-nav-item" id="mobile-nav-profile">
+                <img src="assets/default-avatar.png" alt="Profile" class="nav-avatar" id="mobile-nav-profile-pic">
+            </a>
+        </nav>
+    </div>
+
+    <!-- Auth View Container (Rendered when user is logged out) -->
+    <div id="auth-container" class="auth-layout">
+        <!-- Renders Login/Register screens directly -->
+    </div>
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Global Loading Spinner -->
+    <div id="loading-spinner" class="spinner-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Create Post Modal Dialog -->
+    <div id="create-post-modal" class="modal hidden">
+        <div class="modal-overlay" id="create-post-overlay"></div>
+        <div class="modal-content animate-slide-up">
+            <div class="modal-header">
+                <h3>Create new post</h3>
+                <button class="modal-close" id="close-create-post"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="create-post-form" class="modal-form">
+                <div class="image-upload-area" id="image-upload-area">
+                    <i class="fa-regular fa-image upload-icon"></i>
+                    <p>Select photo from computer</p>
+                    <input type="file" id="post-image-input" accept="image/*" required hidden>
+                    <button type="button" class="btn btn-primary" id="select-image-btn">Select From Device</button>
+                    <div id="image-preview-container" class="hidden">
+                        <img id="image-preview" src="" alt="Preview">
+                        <button type="button" class="remove-preview-btn" id="remove-preview-btn"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+                
+                <div class="form-group caption-group">
+                    <label for="post-caption-input">Write a caption</label>
+                    <textarea id="post-caption-input" placeholder="What's on your mind? #vibe..." maxlength="2200" rows="4"></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary w-100" id="submit-post-btn">Share Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Modal (For general overlays e.g., followers/following list) -->
+    <div id="global-modal" class="modal hidden">
+        <div class="modal-overlay" id="global-modal-overlay"></div>
+        <div class="modal-content animate-scale-up" id="global-modal-content">
+            <!-- Dynamic content goes here -->
+        </div>
+    </div>
+
+    <!-- Client-side SPA Application Code -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
